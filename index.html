@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>あなたの手取り時給</title>
+<meta property="og:title" content="あなたの手取り時給">
+<meta property="og:description" content="通勤も残業も含めた「本当の時給」、知ってますか？">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  background: #ffffff;
+  color: #111111;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+}
+.container {
+  width: 100%;
+  max-width: 400px;
+  padding: 40px 20px 60px;
+}
+h1 { font-size: 1.3rem; font-weight: normal; letter-spacing: 0.03em; margin-bottom: 12px; }
+.subcopy { font-size: 0.88rem; line-height: 1.7; margin-bottom: 40px; }
+.label { font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 12px; }
+.input-group { margin-bottom: 28px; }
+.input-row { display: flex; align-items: baseline; gap: 8px; }
+.num-input {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.8rem;
+  width: 100%;
+  border: none;
+  border-bottom: 1.5px solid #111;
+  border-radius: 0;
+  outline: none;
+  padding: 8px 0;
+  background: transparent;
+  color: #111;
+}
+.unit { font-size: 1rem; white-space: nowrap; }
+.go-btn {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.95rem;
+  padding: 14px 32px;
+  background: #fff;
+  color: #111;
+  border: 1.5px solid #111;
+  border-radius: 0;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+.go-btn:hover { background: #fff; }
+.error-msg { font-size: 0.8rem; text-align: center; margin-top: 10px; min-height: 1.2em; }
+
+.result-label { font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 8px; }
+.result-number { font-size: 3rem; font-weight: normal; letter-spacing: -0.02em; margin-bottom: 4px; }
+.result-sub { font-size: 0.88rem; line-height: 1.7; margin-bottom: 28px; }
+.result-divider { border: none; border-top: 1px solid #111; margin: 28px 0; }
+
+.conv-list { margin-bottom: 8px; }
+.conv-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid #111;
+}
+.conv-label { font-size: 0.88rem; }
+.conv-val { font-size: 1.1rem; white-space: nowrap; margin-left: 16px; }
+
+.share-btn {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.95rem;
+  padding: 14px 32px;
+  background: #111;
+  color: #fff;
+  border: 1.5px solid #111;
+  border-radius: 0;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  text-decoration: none;
+  text-align: center;
+  margin-top: 28px;
+}
+.share-btn:hover { background: #111; }
+.retry-btn {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.9rem;
+  padding: 12px 32px;
+  background: #fff;
+  color: #111;
+  border: 1.5px solid #111;
+  border-radius: 0;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}
+.retry-btn:hover { background: #fff; }
+.credit { font-size: 0.7rem; text-align: center; margin-top: 32px; opacity: 0.5; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="inputScreen">
+    <h1>あなたの手取り時給</h1>
+    <p class="subcopy">
+      通勤も残業も含めた<br>
+      「本当の時給」、知ってますか？
+    </p>
+
+    <div class="input-group">
+      <div class="label">MONTHLY TAKE-HOME</div>
+      <div class="input-row">
+        <input type="text" class="num-input" id="salaryInput" placeholder="20" inputmode="numeric">
+        <span class="unit">万円</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="label">TOTAL HOURS / DAY（通勤+労働+残業）</div>
+      <div class="input-row">
+        <input type="text" class="num-input" id="hoursInput" placeholder="10" inputmode="numeric" style="font-size:1.4rem;">
+        <span class="unit">時間</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="label">WORKING DAYS / MONTH</div>
+      <div class="input-row">
+        <input type="text" class="num-input" id="daysInput" placeholder="22" inputmode="numeric" style="font-size:1.4rem;">
+        <span class="unit">日</span>
+      </div>
+    </div>
+
+    <button class="go-btn" onclick="showResult()">本当の時給を見る</button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <div id="resultScreen" class="hidden">
+    <div class="result-label">YOUR REAL HOURLY WAGE</div>
+    <div class="result-number" id="hourlyWage"></div>
+    <div class="result-sub" id="resultSub"></div>
+
+    <hr class="result-divider">
+    <div class="result-label">YOUR 1 MINUTE</div>
+    <div class="result-sub" id="minuteVal"></div>
+
+    <hr class="result-divider">
+    <div class="result-label">HOW LONG TO EARN...</div>
+    <div class="conv-list" id="convList"></div>
+
+    <a class="share-btn" id="shareBtn" target="_blank" rel="noopener">X でシェア</a>
+    <button class="retry-btn" onclick="location.reload()">もう一度計算する</button>
+    <div class="credit">@claude_sodateya</div>
+  </div>
+
+</div>
+
+<script>
+var convItems = [
+  { label: 'コンビニおにぎり1個', price: 160 },
+  { label: 'スタバのフラペチーノ', price: 680 },
+  { label: 'ランチ1回', price: 1000 },
+  { label: '月額サブスク', price: 1500 },
+  { label: 'ユニクロのパーカー', price: 3990 },
+  { label: 'ディズニーチケット', price: 10900 },
+  { label: 'iPhone 1台', price: 159800 },
+  { label: '沖縄旅行（2泊3日）', price: 80000 }
+];
+
+function fmtTime(minutes) {
+  if (minutes < 1) return Math.round(minutes * 60) + '秒';
+  if (minutes < 60) return Math.round(minutes) + '分';
+  var h = Math.floor(minutes / 60);
+  var m = Math.round(minutes % 60);
+  if (h < 24) return h + '時間' + (m > 0 ? m + '分' : '');
+  var d = Math.floor(h / 24);
+  var rh = h % 24;
+  return d + '日' + (rh > 0 ? rh + '時間' : '');
+}
+
+function showResult() {
+  var errorEl = document.getElementById('errorMsg');
+  errorEl.textContent = '';
+
+  var salaryRaw = document.getElementById('salaryInput').value.replace(/[^\d.]/g, '');
+  var hoursRaw = document.getElementById('hoursInput').value.replace(/[^\d.]/g, '');
+  var daysRaw = document.getElementById('daysInput').value.replace(/[^\d]/g, '');
+
+  if (salaryRaw === '' || hoursRaw === '' || daysRaw === '') {
+    errorEl.textContent = '全ての項目を入力してください';
+    return;
+  }
+
+  var salary = parseFloat(salaryRaw) * 10000;
+  var hours = parseFloat(hoursRaw);
+  var days = parseInt(daysRaw, 10);
+
+  if (salary <= 0 || hours <= 0 || days <= 0 || hours > 24 || days > 31) {
+    errorEl.textContent = '正しい値を入力してください';
+    return;
+  }
+
+  var totalHours = hours * days;
+  var hourly = Math.round(salary / totalHours);
+  var perMinute = Math.round(salary / totalHours / 60 * 10) / 10;
+
+  document.getElementById('inputScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+
+  document.getElementById('hourlyWage').textContent = hourly.toLocaleString() + '円';
+  document.getElementById('resultSub').textContent =
+    '月' + days + '日、1日' + hours + '時間を仕事に捧げた対価。';
+  document.getElementById('minuteVal').textContent =
+    'あなたの1分は ' + perMinute + '円。';
+
+  var listEl = document.getElementById('convList');
+  listEl.innerHTML = '';
+  var shareConvs = [];
+
+  convItems.forEach(function(item) {
+    var minutes = item.price / (hourly / 60);
+    var timeStr = fmtTime(minutes);
+
+    var div = document.createElement('div');
+    div.className = 'conv-item';
+    div.innerHTML = '<span class="conv-label">' + item.label + '</span>'
+      + '<span class="conv-val">' + timeStr + '</span>';
+    listEl.appendChild(div);
+
+    shareConvs.push(item.label + '：' + timeStr);
+  });
+
+  var shareText = '【あなたの手取り時給】\n\n'
+    + '本当の時給：' + hourly.toLocaleString() + '円\n'
+    + '1分の価値：' + perMinute + '円\n\n'
+    + shareConvs[2] + '\n'
+    + shareConvs[5] + '\n'
+    + shareConvs[6] + '\n\n'
+    + '▶ https://sodateya-claude.github.io/tedori-jikyuu/\n'
+    + '@claude_sodateya';
+  document.getElementById('shareBtn').href =
+    'https://x.com/intent/tweet?text=' + encodeURIComponent(shareText);
+}
+</script>
+</body>
+</html>
